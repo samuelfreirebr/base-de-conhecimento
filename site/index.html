@@ -309,6 +309,32 @@ textarea:focus, input:focus { outline: none; border-color: var(--cor-texto); }
 @keyframes pisca { to { background: var(--cor-linha-forte); } }
 .achado { font-size: var(--tamanho-pequeno); font-weight: 650; color: var(--cor-texto-2); display: flex; gap: 8px; align-items: flex-start; }
 .achado i { color: var(--cor-destaque); font-size: 18px; }
+/* várias fotos: um bloco por foto, cada um com o seu texto lido */
+.foto-lida { display: grid; gap: 12px; padding-top: 16px; border-top: var(--linha) solid var(--cor-linha); }
+.foto-lida:first-child { border-top: 0; padding-top: 0; }
+.foto-topo { display: flex; align-items: center; gap: 12px; }
+.previa .foto-topo img { width: 64px; height: 64px; max-height: none; border-radius: 10px; flex: none; }
+.foto-topo strong { flex: 1; font-size: var(--tamanho-pequeno); }
+/* recorte: linhas e pontos para escolher a área que a IA vai ler */
+.recortar { position: fixed; inset: 0; z-index: 200; background: #111; color: #fff; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 14px; padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
+.recortar[hidden] { display: none; }
+.recortar > p { margin: 0; text-align: center; font-size: var(--tamanho-pequeno); font-weight: 650; }
+.recorte-area { display: grid; place-items: center; min-height: 0; }
+.recorte-foto { position: relative; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.recorte-foto img { display: block; max-width: calc(100vw - 32px); max-height: calc(100dvh - 190px); pointer-events: none; }
+.recorte-caixa { position: absolute; outline: 2px solid #fff; box-shadow: 0 0 0 9999px rgba(0, 0, 0, .62); cursor: move; }
+.recorte-caixa::before, .recorte-caixa::after { content: ""; position: absolute; pointer-events: none; border: 0 solid rgba(255, 255, 255, .45); }
+.recorte-caixa::before { inset: 0 33.33%; border-width: 0 1px; }
+.recorte-caixa::after { inset: 33.33% 0; border-width: 1px 0; }
+.recorte-caixa span { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; display: grid; place-items: center; z-index: 1; }
+.recorte-caixa span::after { content: ""; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px var(--cor-destaque); }
+[data-h="nw"] { top: 0; left: 0; cursor: nwse-resize; } [data-h="n"] { top: 0; left: 50%; cursor: ns-resize; } [data-h="ne"] { top: 0; left: 100%; cursor: nesw-resize; }
+[data-h="e"] { top: 50%; left: 100%; cursor: ew-resize; } [data-h="se"] { top: 100%; left: 100%; cursor: nwse-resize; } [data-h="s"] { top: 100%; left: 50%; cursor: ns-resize; }
+[data-h="sw"] { top: 100%; left: 0; cursor: nesw-resize; } [data-h="w"] { top: 50%; left: 0; cursor: ew-resize; }
+.recorte-acoes { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.recortar .vazado { color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55); }
+.recortar .vazado:hover { background: #fff; color: #111; }
+.recortar .botao, .recortar .botao:hover { background: #fff; color: #111; }
 .soltar { display: grid; justify-items: center; gap: 8px; padding: 36px 20px; border: var(--linha) dashed var(--cor-linha-forte); border-radius: var(--raio-bloco); text-align: center; cursor: pointer; }
 .soltar i { font-size: 32px; color: var(--cor-secundaria); }
 .soltar:hover { border-color: var(--cor-texto); }
@@ -720,9 +746,19 @@ main, .tela, .item, .marco, .cartao, .leitura, .ficha-lado, .mes > *, .msg, .res
             <label class="botao"><span>Tirar foto</span><span class="seta"><i class="ti ti-camera" aria-hidden="true"></i></span>
               <input type="file" accept="image/*" capture="environment" class="sr" id="foto-camera"></label>
             <label class="vazado"><i class="ti ti-photo" aria-hidden="true"></i>Escolher da galeria
-              <input type="file" accept="image/*" class="sr" id="foto-galeria"></label>
+              <input type="file" accept="image/*" multiple class="sr" id="foto-galeria"></label>
           </div>
-                    <div class="previa" id="previa-foto" hidden></div>
+          <p class="ajuda">Pode juntar várias fotos no mesmo conhecimento. Em cada uma, arraste os pontos para deixar só o texto que interessa.</p>
+          <div class="previa" id="previa-foto" hidden></div>
+          <div class="recortar" id="recortar" hidden role="dialog" aria-modal="true" aria-label="Recortar a foto">
+            <p>Arraste os pontos para deixar só o texto que a IA deve ler</p>
+            <div class="recorte-area"><div class="recorte-foto"><img alt="Foto para recortar"><div class="recorte-caixa"><span data-h="nw"></span><span data-h="n"></span><span data-h="ne"></span><span data-h="e"></span><span data-h="se"></span><span data-h="s"></span><span data-h="sw"></span><span data-h="w"></span></div></div></div>
+            <div class="recorte-acoes">
+              <button type="button" class="vazado" data-recorte="cancelar">Cancelar</button>
+              <button type="button" class="vazado" data-recorte="inteira">Usar a foto inteira</button>
+              <button type="button" class="botao" data-recorte="usar"><span>Ler esta área</span><span class="seta"><i class="ti ti-crop" aria-hidden="true"></i></span></button>
+            </div>
+          </div>
         </div>
 
         <!-- Arquivo -->
@@ -889,6 +925,8 @@ const corpoHtml = c => c.map(b => typeof b === "string" ? `<p>${esc(b)}</p>`
   : b.nota ? `<div class="nota"><span class="rotulo">Minha anotação</span><p>${esc(b.nota)}</p></div>`
   : b.lista ? `<ul>${b.lista.map(i => `<li>${esc(i)}</li>`).join("")}</ul>` : "").join("");
 const primeiroTexto = x => (x.corpo || []).find(b => typeof b === "string") || "";
+/* fotos do conhecimento: as antigas têm uma (imagem), as novas podem ter várias (imagens) */
+const fotosDe = x => x.imagens || (x.imagem ? [x.imagem] : []);
 const ICONE = {livro:"ti-book-2", video:"ti-brand-youtube", evento:"ti-ticket", conversa:"ti-message-circle", nota:"ti-bulb", foto:"ti-camera", audio:"ti-microphone"};
 const icone = o => `<i class="ti ${ICONE[o]} cor-${o}" aria-hidden="true"></i>`;
 const NOME_ORIGEM = {livro:"Livro", video:"Vídeo", evento:"Evento", conversa:"Conversa", nota:"Ideia minha"};
@@ -979,7 +1017,7 @@ function desenharRevisao() {
   box.innerHTML = `
     <div class="revisao-topo"><span class="caminho">${caminho(x.c)}</span><span class="passos" aria-hidden="true">${FILA.map((_, n) => `<i class="${n < rev.i ? "feito" : n === rev.i ? "agora" : ""}"></i>`).join("")}</span></div>
     <blockquote>${esc(x.t)}</blockquote>
-    ${x.corpo || x.imagem ? `<details class="revisao-mais"><summary><span class="abrir">Ver conteúdo completo</span><span class="fechar">Fechar conteúdo</span><i class="ti ti-chevron-right" aria-hidden="true"></i></summary><div class="corpo">${x.imagem ? `<img src="/api/imagens/${x.imagem}" alt="Foto registrada com este conhecimento" loading="lazy">` : ""}${x.corpo ? corpoHtml(x.corpo) : ""}</div></details>` : ""}
+    ${x.corpo || fotosDe(x).length ? `<details class="revisao-mais"><summary><span class="abrir">Ver conteúdo completo</span><span class="fechar">Fechar conteúdo</span><i class="ti ti-chevron-right" aria-hidden="true"></i></summary><div class="corpo">${fotosDe(x).map(i => `<img src="/api/imagens/${i}" alt="Foto registrada com este conhecimento" loading="lazy">`).join("")}${x.corpo ? corpoHtml(x.corpo) : ""}</div></details>` : ""}
     <div class="fonte">${icone(x.o)}${esc(x.f)} · ${dataCurta(x.d)} ${prio(x.p)}</div>
     <div class="temperatura">
       <span class="tit">Quanto quer ser lembrado disso? <b id="temp-nome">${TEMPS[(x.temp ?? 0) + 3]}</b></span>
@@ -1026,7 +1064,7 @@ $$(".tipos button").forEach(b => b.onclick = () => {
 $$(".escolha button").forEach(b => b.onclick = () => {
   reg.marca = b.dataset.marca; apertar(".escolha", "data-marca", reg.marca);
   $("#ajuda-marca").textContent = reg.marca === "sim" ? "Reconhece marca-texto de qualquer cor, caneta, lápis, sublinhado, colchete ou traço na margem, círculo e seta." : "Pega todo o texto da página que faça sentido, sem número de página nem cabeçalho.";
-  if (reg.fotoAtual) lerFoto(reg.fotoAtual);   /* mudou a escolha: lê a mesma foto de novo */
+  reg.fotos.forEach(lerFoto);   /* mudou a escolha: lê as mesmas fotos de novo */
 });
 $$(".origens button").forEach(b => b.onclick = () => { reg.origem = b.dataset.origem; apertar(".origens", "data-origem", reg.origem); });
 $$(".niveis button").forEach(b => b.onclick = () => { reg.nivel = +b.dataset.nivel; apertar(".niveis", "data-nivel", b.dataset.nivel); });
@@ -1095,24 +1133,76 @@ async function reduzirImagem(arquivo, max = 2000, qualidade = .88) {
   c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
   return new Promise(r => c.toBlob(r, "image/jpeg", qualidade));
 }
-async function lerFoto(arquivo) {
-  const nova = reg.fotoAtual !== arquivo; reg.fotoAtual = arquivo;
-  const box = $("#previa-foto"); box.hidden = false;
-  box.innerHTML = `<img src="${URL.createObjectURL(arquivo)}" alt="Foto enviada"><div class="lendo" aria-label="Lendo a página"><i></i><i></i><i></i></div>`;
-  const marcado = reg.marca === "sim";
-  try {
-    const d = await api("/api/foto?marcado=" + (marcado ? 1 : 0), {method: "POST", body: await reduzirImagem(arquivo), headers: {"content-type": "image/jpeg"}});
+/* Recorte: caixa com 8 pontos de arrastar; devolve a área escolhida (JPEG), a foto inteira ou null se cancelar */
+function recortar(arquivo) {
+  const tela = $("#recortar"), img = tela.querySelector("img"), caixa = tela.querySelector(".recorte-caixa"), url = URL.createObjectURL(arquivo);
+  const r = {x: .06, y: .06, w: .88, h: .88}, MIN = .06;
+  const desenhar = () => Object.assign(caixa.style, {left: r.x * 100 + "%", top: r.y * 100 + "%", width: r.w * 100 + "%", height: r.h * 100 + "%"});
+  const limite = (v, a, b) => Math.min(b, Math.max(a, v));
+  document.body.append(tela);   /* fora do painel: algum pai com transform prenderia a tela cheia */
+  img.src = url; desenhar(); tela.hidden = false; document.body.style.overflow = "hidden";
+  caixa.onpointerdown = e => {
+    e.preventDefault(); caixa.setPointerCapture(e.pointerId);
+    const h = e.target.dataset.h || "mover", ini = {...r}, sx = e.clientX, sy = e.clientY, area = img.getBoundingClientRect();
+    caixa.onpointermove = m => {
+      const dx = (m.clientX - sx) / area.width, dy = (m.clientY - sy) / area.height;
+      if (h === "mover") { r.x = limite(ini.x + dx, 0, 1 - ini.w); r.y = limite(ini.y + dy, 0, 1 - ini.h); return desenhar(); }
+      if (h.includes("w")) { r.x = limite(ini.x + dx, 0, ini.x + ini.w - MIN); r.w = ini.x + ini.w - r.x; }
+      if (h.includes("e")) r.w = limite(ini.w + dx, MIN, 1 - ini.x);
+      if (h.includes("n")) { r.y = limite(ini.y + dy, 0, ini.y + ini.h - MIN); r.h = ini.y + ini.h - r.y; }
+      if (h.includes("s")) r.h = limite(ini.h + dy, MIN, 1 - ini.y);
+      desenhar();
+    };
+    caixa.onpointerup = caixa.onpointercancel = () => caixa.onpointermove = null;
+  };
+  return new Promise(fim => tela.querySelectorAll("[data-recorte]").forEach(b => b.onclick = async () => {
+    tela.hidden = true; document.body.style.overflow = ""; URL.revokeObjectURL(url);
+    if (b.dataset.recorte === "cancelar") return fim(null);
+    if (b.dataset.recorte === "inteira") return fim(arquivo);
+    const bmp = await createImageBitmap(arquivo), c = document.createElement("canvas");
+    const sx = Math.round(r.x * bmp.width), sy = Math.round(r.y * bmp.height);
+    c.width = Math.round(r.w * bmp.width); c.height = Math.round(r.h * bmp.height);
+    c.getContext("2d").drawImage(bmp, sx, sy, c.width, c.height, 0, 0, c.width, c.height);
+    c.toBlob(fim, "image/jpeg", .92);
+  }));
+}
+/* Várias fotos: cada uma vira um bloco com miniatura, botão de tirar e o próprio texto lido */
+reg.fotos = []; let fotoSeq = 0;
+async function adicionarFotos(arquivos) {
+  for (const original of arquivos) {
+    const arquivo = await recortar(original);
+    if (!arquivo) continue;
+    const foto = {id: ++fotoSeq, arquivo, imagem: null};
+    reg.fotos.push(foto);
+    const bloco = document.createElement("div"); bloco.className = "foto-lida"; bloco.dataset.foto = foto.id;
+    bloco.innerHTML = `<div class="foto-topo"><img src="${URL.createObjectURL(arquivo)}" alt="Foto ${reg.fotos.length}"><strong>Foto ${reg.fotos.length}</strong><button type="button" class="link" data-tirar-foto="${foto.id}">Tirar</button></div><div class="leitura-foto"></div>`;
+    const box = $("#previa-foto"); box.hidden = false; box.append(bloco);
     /* guarda uma versão leve (1280 px) só para mostrar; a de leitura não fica salva */
-    if (nova || !reg.imagem) api("/api/imagem", {method: "POST", body: await reduzirImagem(arquivo, 1280, .72), headers: {"content-type": "image/jpeg"}}).then(r => reg.imagem = r.imagem).catch(() => {});
+    api("/api/imagem", {method: "POST", body: await reduzirImagem(arquivo, 1280, .72), headers: {"content-type": "image/jpeg"}}).then(r => foto.imagem = r.imagem).catch(() => {});
+    lerFoto(foto);
+  }
+}
+async function lerFoto(foto) {
+  const alvo = $(`[data-foto="${foto.id}"] .leitura-foto`); if (!alvo) return;
+  alvo.innerHTML = `<div class="lendo" aria-label="Lendo a página"><i></i><i></i><i></i></div>`;
+  const marcado = reg.marca === "sim", id = "txt-foto-" + foto.id;
+  try {
+    const d = await api("/api/foto?marcado=" + (marcado ? 1 : 0), {method: "POST", body: await reduzirImagem(foto.arquivo), headers: {"content-type": "image/jpeg"}});
     if (d.fonte && !$("#origem-nome").value.trim()) $("#origem-nome").value = d.fonte;
     const n = d.trechos.length;
     const msg = !n ? (marcado ? "Não achei marcação nessa foto. Tente com mais luz ou escolha \"Não, tudo\"." : "Não consegui ler texto nessa foto.")
       : marcado ? `Encontrei ${n} ${n === 1 ? "trecho marcado" : "trechos marcados"}${d.marcacoes ? ": " + esc(d.marcacoes) : ""}.` : "Li a página.";
-    box.querySelector(".lendo").outerHTML = `<p class="achado"><i class="ti ti-sparkles" aria-hidden="true"></i>${msg}</p><div class="campo texto-lido"><label for="txt-foto">Texto lido (pode corrigir)</label><textarea id="txt-foto">${esc(d.trechos.join("\n\n"))}</textarea><div class="acoes-texto"><button type="button" class="vazado pequeno" data-corrigir="txt-foto"><i class="ti ti-wand" aria-hidden="true"></i><span>Corrigir erros</span></button><button type="button" class="link" data-desfazer="txt-foto" hidden>Desfazer correção</button></div></div>`;
-    ajustarAltura($("#txt-foto"));
-  } catch (e) { box.querySelector(".lendo").outerHTML = `<p class="erro">${esc(e.message)}</p>`; }
+    alvo.innerHTML = `<p class="achado"><i class="ti ti-sparkles" aria-hidden="true"></i>${msg}</p><div class="campo texto-lido"><label for="${id}">Texto lido (pode corrigir)</label><textarea id="${id}">${esc(d.trechos.join("\n\n"))}</textarea><div class="acoes-texto"><button type="button" class="vazado pequeno" data-corrigir="${id}"><i class="ti ti-wand" aria-hidden="true"></i><span>Corrigir erros</span></button><button type="button" class="link" data-desfazer="${id}" hidden>Desfazer correção</button></div></div>`;
+    ajustarAltura($("#" + id));
+  } catch (e) { alvo.innerHTML = `<p class="erro">${esc(e.message)}</p>`; }
 }
-["#foto-camera", "#foto-galeria"].forEach(s => $(s).onchange = e => { const f = e.target.files[0]; if (f) lerFoto(f); e.target.value = ""; });
+$("#previa-foto").addEventListener("click", e => {
+  const b = e.target.closest("[data-tirar-foto]"); if (!b) return;
+  reg.fotos = reg.fotos.filter(f => f.id !== +b.dataset.tirarFoto);
+  b.closest(".foto-lida").remove();
+  $("#previa-foto").hidden = !reg.fotos.length;
+});
+["#foto-camera", "#foto-galeria"].forEach(s => $(s).onchange = e => { const fs = [...e.target.files]; e.target.value = ""; if (fs.length) adicionarFotos(fs); });
 
 /* texto lido cresce com o conteúdo, sem barra de rolagem dentro */
 function ajustarAltura(t) { if (!t) return; t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; }
@@ -1195,14 +1285,14 @@ $("#btn-registrar").onclick = async () => {
   const erro = $("#reg-erro"), btn = $("#btn-registrar"); let texto = "";
   if (reg.tipo === "texto") texto = $("#txt").value.trim();
   if (reg.tipo === "audio") texto = $("#campo-transcricao").hidden ? "" : $("#txt-audio").value.trim();
-  if (reg.tipo === "foto") texto = $("#txt-foto") ? $("#txt-foto").value.trim() : "";
+  if (reg.tipo === "foto") texto = [...$$("#previa-foto textarea")].map(t => t.value.trim()).filter(Boolean).join("\n\n");
   if (reg.tipo === "youtube") texto = [...$$("#yt-trechos input:checked")].map(i => i.closest("label").querySelector(".txt").textContent).join("\n\n");
   if (reg.tipo === "arquivo") texto = [...$$("#arquivo-trechos input:checked")].map(i => i.closest("label").querySelector(".txt").textContent).join("\n\n");
   const falta = {texto: "Escreva o insight antes de registrar.", audio: "Grave o áudio antes de registrar.", foto: "Tire ou escolha a foto antes de registrar.", youtube: "Busque a transcrição e marque pelo menos um trecho.", arquivo: "Escolha o arquivo e marque pelo menos um trecho."};
   if (!texto) { erro.textContent = falta[reg.tipo]; return; }
   erro.textContent = ""; btn.setAttribute("aria-busy", "true"); btn.querySelector("span").textContent = "Organizando…";
   let d;
-  try { d = await api("/api/registrar", {method: "POST", json: {texto, tipo: reg.tipo, origem: reg.origem, fonte: $("#origem-nome").value.trim(), prioridade: reg.nivel, url: reg.tipo === "youtube" ? reg.yt?.url : ($("#origem-link").value.trim() || undefined), imagem: reg.tipo === "foto" ? reg.imagem : undefined}}); }
+  try { d = await api("/api/registrar", {method: "POST", json: {texto, tipo: reg.tipo, origem: reg.origem, fonte: $("#origem-nome").value.trim(), prioridade: reg.nivel, url: reg.tipo === "youtube" ? reg.yt?.url : ($("#origem-link").value.trim() || undefined), imagens: reg.tipo === "foto" ? reg.fotos.map(f => f.imagem).filter(Boolean) : undefined}}); }
   catch (e) { erro.textContent = e.message; return; }
   finally { btn.removeAttribute("aria-busy"); btn.querySelector("span").textContent = "Registrar conhecimento"; }
   const novo = d.item; D.push(novo); d.ligados.forEach(x => x && L.push([novo.id, x.id]));
@@ -1228,7 +1318,8 @@ function limparRegistro() {
   ["#txt", "#origem-nome", "#origem-link", "#yt-url", "#txt-audio"].forEach(s => $(s).value = "");
   ["#previa-foto", "#yt-trechos", "#arquivo-trechos", "#campo-transcricao"].forEach(s => $(s).hidden = true);
   $("#tempo-audio").textContent = "0:00"; $("#ajuda-audio").textContent = "Toque para gravar. Fale do seu jeito, a transcrição sai sozinha.";
-  reg.yt = null; reg.imagem = null; reg.fotoAtual = null; fontesRecentes(); window.scrollTo(0, 0);
+  $("#previa-foto").innerHTML = ""; reg.fotos = [];
+  reg.yt = null; fontesRecentes(); window.scrollTo(0, 0);
 }
 
 /* ---------- MAPA ---------- */
@@ -1293,7 +1384,7 @@ function paginaItem(x, alvo = "#conteudo", inline = false) {
       <article class="leitura">
         <nav class="trilha-cam" aria-label="Galho">${trilhaCam(x.c)}</nav>
         <h1 class="conteudo-titulo${inline ? " menor" : ""}">${esc(x.t)}</h1>
-        ${x.imagem ? `<a class="foto-item" href="/api/imagens/${x.imagem}" target="_blank" rel="noopener"><img src="/api/imagens/${x.imagem}" alt="Foto registrada com este conhecimento" loading="lazy"></a>` : ""}
+        ${fotosDe(x).map(i => `<a class="foto-item" href="/api/imagens/${i}" target="_blank" rel="noopener"><img src="/api/imagens/${i}" alt="Foto registrada com este conhecimento" loading="lazy"></a>`).join("")}
         <div class="corpo">${x.corpo ? corpoHtml(x.corpo) : `<p class="sec">Registrado só com esta frase.</p>`}</div>
       </article>
       <aside class="ficha-lado">

@@ -71,11 +71,16 @@ async function registrar(d) {
   /* quem registra pode fixar o caminho (MCP, importação); a IA continua escrevendo título, corpo e ligações */
   if (Array.isArray(d.caminho) && d.caminho.filter(Boolean).length >= 2) org.caminho = d.caminho.filter(Boolean).map((s) => String(s).trim()).slice(0, 3);
   const escolhida = Number(d.prioridade);
+  /* uma foto continua em "imagem" (como antes); várias vão também em "imagens" */
+  const fotosValidas = (d) => {
+    const ok = [...(Array.isArray(d.imagens) ? d.imagens : []), d.imagem].filter((i) => /^[a-f0-9]{24}\.jpg$/.test(i || '')).slice(0, 20);
+    return !ok.length ? {} : ok.length === 1 ? { imagem: ok[0] } : { imagem: ok[0], imagens: ok };
+  };
   const item = base.adicionar({
     t: org.titulo, corpo: org.corpo, c: org.caminho, f: org.fonte || d.fonte || '',
     o: base.ORIGENS.includes(d.origem) ? d.origem : 'nota',
     tipo: d.tipo || 'texto', p: escolhida >= 1 && escolhida <= 5 ? escolhida : org.prioridade, pIA: org.prioridade,
-    extras: { ...(base.ehUrl(String(d.url || '').trim()) ? { url: String(d.url).trim() } : {}), ...(/^[a-f0-9]{24}\.jpg$/.test(d.imagem || '') ? { imagem: d.imagem } : {}), orig: texto },
+    extras: { ...(base.ehUrl(String(d.url || '').trim()) ? { url: String(d.url).trim() } : {}), ...fotosValidas(d), orig: texto },
   });
   /* importação: data em que foi escrito (aaaa-mm-dd, nunca no futuro) */
   if (/^\d{4}-\d{2}-\d{2}$/.test(d.data || '') && d.data < item.d) { item.d = d.data; item.criado = d.data + 'T12:00:00'; }
