@@ -50,6 +50,15 @@ export async function sair(endpoint) {
   return s.inscritos.length;
 }
 
+/* lembrete da manhã: no máximo um por dia; o dia fica no push.json para não repetir se o servidor reiniciar */
+export async function primeiraVezHoje(dia) {
+  const s = await carregar();
+  if (s.ultimoLembrete === dia) return false;
+  s.ultimoLembrete = dia;
+  await gravar();
+  return true;
+}
+
 /* corpo cifrado em aes128gcm (RFC 8291) */
 export function cifrar(texto, p256dh, auth) {
   const ua = Buffer.from(p256dh, 'base64url');

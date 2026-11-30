@@ -462,6 +462,7 @@ button.barra:hover > span:first-child { color: var(--cor-destaque); }
 .marco { position: relative; display: grid; }
 .marco-dia { position: absolute; left: -58px; top: 12px; width: 45px; padding: 5px 0; text-align: center; line-height: 1; background: var(--cor-fundo); border: var(--linha) solid var(--cor-linha-forte); border-radius: 12px; }
 .marco-dia strong { display: block; font-size: 1.0625rem; font-weight: 800; letter-spacing: -.03em; }
+.marco-dia strong.hora { font-size: .8125rem; letter-spacing: -.02em; padding: 4px 0; }
 .marco-dia .hora-marco { margin-top: 4px; font-size: 9.5px; letter-spacing: .02em; color: var(--cor-texto-2); }
 .marco-dia small { display: block; margin-top: 2px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--cor-secundaria); }
 .marco .marco-dia { border-color: var(--pc); border-width: 1.5px; }
@@ -1815,7 +1816,13 @@ addEventListener("resize", () => {
 
 /* ---------- TEMPO ---------- */
 let mesSel = null, temaSel = null;
-const itemTrilha = x => { const d = new Date(x.d + "T12:00:00"); return `<div class="marco${x.p === 5 ? " p5" : ""}" style="--pc:var(--p${x.p})"><span class="marco-dia" aria-hidden="true"><strong class="num">${d.getDate()}</strong><small>${d.toLocaleDateString("pt-BR", {month: "short"}).replace(".", "")}</small>${horaCurta(x) ? `<small class="hora-marco">${horaCurta(x)}</small>` : ""}</span>${itemBloco(x)}</div>`; };
+const itemTrilha = x => { const d = new Date(x.d + "T12:00:00"); return `<div class="marco${x.p === 5 ? " p5" : ""}" style="--pc:var(--p${x.p})"><span class="marco-dia" aria-hidden="true">${horaCurta(x) ? `<strong class="num hora">${horaCurta(x)}</strong>` : `<strong class="num">${d.getDate()}</strong><small>${d.toLocaleDateString("pt-BR", {month: "short"}).replace(".", "")}</small>`}</span>${itemBloco(x)}</div>`; };
+/* "Hoje", "Ontem" ou "30 de novembro", com o dia da semana (e o ano, se não for o atual) */
+function nomeDia(dia) {
+  const d = new Date(dia + "T12:00:00"), dif = Math.round((new Date(HOJE).setHours(12, 0, 0, 0) - d) / 864e5);
+  const semana = d.toLocaleDateString("pt-BR", {weekday: "long"}) + (d.getFullYear() !== HOJE.getFullYear() ? ", " + d.getFullYear() : "");
+  return `${dif === 0 ? "Hoje" : dif === 1 ? "Ontem" : d.toLocaleDateString("pt-BR", {day: "numeric", month: "long"})}<span>${semana}</span>`;
+}
 function desenharTempo() {
   const meses = [];
   for (let i = 12; i >= 0; i--) { const d = new Date(HOJE.getFullYear(), HOJE.getMonth() - i, 1); meses.push(d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0")); }
@@ -1829,8 +1836,11 @@ function desenharTempo() {
   $$("#filtro-temas button").forEach(b => b.onclick = () => { temaSel = b.dataset.tema === "Todos" ? null : b.dataset.tema; desenharTempo(); });
   const lista = meses.filter(m => !mesSel || m === mesSel).reverse().map(m => {
     const itens = D.filter(x => x.d.startsWith(m) && (!temaSel || x.c[0] === temaSel)).sort((a, b) => quando(b).localeCompare(quando(a)));
-    if (!itens.length) return "";
-    return `<section class="mes"><header class="mes-lado"><h3>${nomeMes(m, {month: "long"})}<span>${m.slice(0, 4)}</span></h3><span class="sec num">${itens.length} ${itens.length === 1 ? "registro" : "registros"}</span></header><div class="trilha">${itens.map(itemTrilha).join("")}</div></section>`;
+    /* um bloco por dia (o mês só filtra, pelas barras lá em cima) */
+    return [...new Set(itens.map(x => x.d))].map(dia => {
+      const doDia = itens.filter(x => x.d === dia);
+      return `<section class="mes"><header class="mes-lado"><h3>${nomeDia(dia)}</h3><span class="sec num">${doDia.length} ${doDia.length === 1 ? "registro" : "registros"}</span></header><div class="trilha">${doDia.map(itemTrilha).join("")}</div></section>`;
+    }).join("");
   }).join("");
   $("#tempo-lista").innerHTML = (mesSel ? `<p style="margin-top:20px"><button class="link" id="mes-limpar">Mostrar todos os meses</button></p>` : "") + (lista || `<div class="vazio"><h3>Nada registrado nesse mês.</h3><button class="link" data-ir="registrar">Registrar agora</button></div>`);
   if ($("#mes-limpar")) $("#mes-limpar").onclick = () => { mesSel = null; desenharTempo(); };

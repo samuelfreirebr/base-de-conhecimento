@@ -260,3 +260,24 @@ createServer(async (req, res) => {
     json(res, e.status || 500, { erro: e.status ? e.message : 'Algo deu errado no servidor. Tente de novo.' });
   }
 }).listen(PORTA, process.env.HOSTNAME || '0.0.0.0', () => console.log(`Base de conhecimento na porta ${PORTA}`));
+
+/* Lembrete diário às 6h de Brasília: os conteúdos mais importantes do "Lembrar hoje".
+   Confere a cada minuto; só manda dentro da hora certa e uma vez por dia. Sem nada para lembrar, não manda. */
+const HORA_LEMBRETE = Number(process.env.HORA_LEMBRETE || 6);
+const agoraBrasilia = () => Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map((p) => [p.type, p.value]));
+setInterval(async () => {
+  const b = agoraBrasilia();
+  if (Number(b.hour) !== HORA_LEMBRETE) return;
+  try {
+    if (!(await push.primeiraVezHoje(`${b.year}-${b.month}-${b.day}`))) return;
+    const itens = base.hoje().fila.map(base.porId).filter(Boolean);   /* já vem do mais importante para o menos */
+    if (!itens.length) return console.log('lembrete: nada para lembrar hoje');
+    const n = itens.length;
+    const r = await push.avisar({
+      titulo: `Lembrar hoje: ${n} ${n === 1 ? 'conteúdo' : 'conteúdos'}`,
+      texto: itens.slice(0, 3).map((x) => '• ' + x.t).join('\n') + (n > 3 ? `\ne mais ${n - 3}` : ''),
+      url: '/#hoje',
+    });
+    console.log('lembrete enviado', r);
+  } catch (e) { console.error('lembrete', e.message); }
+}, 60_000);
