@@ -7,7 +7,7 @@
 #    TOKEN_API           chave do MCP do Claude e de outros sistemas
 #                        (cabeçalho x-token): lê, cria e edita, nunca apaga
 #    OPENROUTER_API_KEY  a IA (organizar, foto, áudio, PDF, assistente)
-#    OPENROUTER_MODELO   opcional; vazio usa google/gemini-2.5-flash
+#    OPENROUTER_MODELO   opcional; vazio usa ~google/gemini-flash-latest
 #
 #  Na Cloudflare, o registro de conhecimento.samuelfreire.com.br precisa
 #  estar com a nuvem CINZA (DNS only), senão o certificado não sai.

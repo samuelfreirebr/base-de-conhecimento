@@ -1,13 +1,14 @@
 /* ============================================================
    Toda a IA do app passa por aqui, pelo OpenRouter.
    Chave: OPENROUTER_API_KEY. Modelo: OPENROUTER_MODELO (padrão
-   google/gemini-2.5-flash: lê imagem, áudio e PDF, bom em
+   ~google/gemini-flash-latest, apelido que sempre aponta para o
+   Flash mais novo, para não quebrar quando um modelo sai do ar: lê imagem, áudio e PDF, bom em
    português e barato). Sem chave, o app funciona e guarda o que
    chegar em "Sem tema > Para organizar".
    ============================================================ */
 
 export const temIA = () => Boolean(process.env.OPENROUTER_API_KEY);
-const MODELO = () => process.env.OPENROUTER_MODELO || 'google/gemini-2.5-flash';
+const MODELO = () => process.env.OPENROUTER_MODELO || '~google/gemini-flash-latest';
 
 async function chamar(conteudo, { sistema, json = false, tempo = 120000, temperatura = 0.2, extra = {} } = {}) {
   const messages = [];
@@ -109,7 +110,7 @@ export async function videoDoYoutube(url) {
   const pedido = `Transcreva fielmente a fala deste vídeo, no idioma em que é falado, dividida em trechos de cerca de 1 minuto, cada um com o tempo de início (m:ss). Não resuma e não invente. Responda só JSON: {"titulo":"título do vídeo","trechos":[{"h":"0:00","t":"texto falado"}]}`;
   const r = lerJson(await chamar([{ type: 'text', text: pedido }, { type: 'video_url', video_url: { url } }], {
     json: true, temperatura: 0, tempo: 420000,
-    extra: { model: process.env.OPENROUTER_MODELO_VIDEO || 'google/gemini-2.5-flash', provider: { only: ['google-ai-studio'] } },
+    extra: { model: process.env.OPENROUTER_MODELO_VIDEO || '~google/gemini-flash-latest', provider: { only: ['google-ai-studio'] } },
   }));
   return { titulo: String(r.titulo || 'Vídeo do YouTube'), trechos: (r.trechos || []).map((x) => ({ h: String(x.h || ''), t: String(x.t || '') })).filter((x) => x.t.trim()) };
 }
